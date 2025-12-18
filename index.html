@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Christmas Tree Animation</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    
+    <style>
+        /* CSS from the screenshot (recreated & completed) 
+        */
+        body {
+            background-color: #151522; /* The dark purple from the image */
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        svg {
+            width: 90vmin; /* Responsive sizing */
+            height: 90vmin;
+            visibility: visible; /* Changed from hidden so we can see it animate */
+            overflow: visible;
+        }
+
+        /* Styling the Tree Lines */
+        .tree-path {
+            fill: none;
+            stroke: #d4af37; /* Gold color */
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            /* Glow effect */
+            filter: drop-shadow(0 0 5px rgba(212, 175, 55, 0.5));
+        }
+
+        .star {
+            fill: #d4af37;
+            filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.8));
+            opacity: 0; /* Hidden initially */
+        }
+    </style>
+</head>
+<body>
+
+    <svg viewBox="0 0 200 240">
+        <path id="star" class="star" d="M100 10 L103 19 L112 19 L105 25 L108 34 L100 29 L92 34 L95 25 L88 19 L97 19 Z" />
+        
+        <path id="tree" class="tree-path" d="
+            M 100 40
+            Q 110 60 120 70
+            Q 100 75 80 85
+            Q 120 100 140 110
+            Q 100 120 60 130
+            Q 130 150 160 160
+            Q 100 170 40 180
+            Q 100 200 160 190
+        " />
+        
+        <path id="bottom-swirl" class="tree-path" d="M 50 200 Q 100 230 150 200" />
+    </svg>
+
+    <script>
+        // JAVASCRIPT ANIMATION LOGIC
+        
+        // 1. Set up the tree path for animation
+        const treePath = document.querySelector("#tree");
+        const bottomSwirl = document.querySelector("#bottom-swirl");
+        const star = document.querySelector("#star");
+
+        // Helper to get path length
+        const treeLen = treePath.getTotalLength();
+        const swirlLen = bottomSwirl.getTotalLength();
+
+        // 2. Reset strokes so they are hidden (dashed line trick)
+        gsap.set([treePath, bottomSwirl], {
+            strokeDasharray: (i, target) => target.getTotalLength(),
+            strokeDashoffset: (i, target) => target.getTotalLength()
+        });
+
+        // 3. Create the Timeline
+        const tl = gsap.timeline({ repeat: -1, repeatDelay: 1, yoyo: true });
+
+        tl.to("#tree", {
+            strokeDashoffset: 0,
+            duration: 2.5,
+            ease: "power1.inOut"
+        })
+        .to("#bottom-swirl", {
+            strokeDashoffset: 0,
+            duration: 1,
+            ease: "power1.out"
+        }, "-=0.5") // Start slightly before the tree finishes
+        .to("#star", {
+            opacity: 1,
+            scale: 1.5,
+            transformOrigin: "center",
+            duration: 0.5,
+            ease: "back.out(1.7)"
+        });
+
+    </script>
+</body>
+</html>
